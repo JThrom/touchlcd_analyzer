@@ -1,48 +1,113 @@
-# Waveshare ESP32-S3 Touch LCD 1.69 Project
+# Touch LCD System Monitor
 
-This repository contains updated code examples with the Waveshare ESP32-S3 Touch LCD 1.69 to implement a WiFi Spectrum Analyzer.
+A system monitor display for the Rock 5B+ single-board computer using a Waveshare ESP32-S3 Touch LCD 1.69 device.
 
-### Changes
+## Hardware
 
-* *Adjusted the text sizes and titles*
-* *Adjusted found access point line to correctly space & show the # of APs with curved corners*
-* *Adjusted colors : title, upper banner, and graph colors*
+- **Display:** Waveshare ESP32-S3 Touch LCD 1.69 (240x280 IPS, ST7789V)
+- **Host:** Rock 5B+ single-board computer
+- **Connection:** USB serial (CDC ACM)
 
+## Metrics Displayed
 
-![preview](img/wavetouch.jpg)
+| Metric | Description | Temperature |
+|--------|-------------|--------------|
+| CPU | Overall CPU usage | CPU temp (thermal_zone0) |
+| C0-C7 | Per-core CPU usage | - |
+| GPU | GPU usage (frequency-based) | GPU temp (thermal_zone5) |
+| NPU | NPU usage | NPU temp (thermal_zone6) |
+| RAM | Memory usage | - |
+| SWP | Swap usage | - |
+| DSK | Root disk usage | - |
 
+## Color Coding
 
-## Hardware Overview
+**Usage values:**
+- White: < 50%
+- Yellow: 50-80%
+- Red: > 80%
 
-The Waveshare ESP32-S3 Touch LCD 1.69 is a microcontroller development board based on the ESP32-S3. It features:
+**Temperatures:**
+- Cyan: < 50°C
+- Yellow: 50-80°C
+- Red: > 80°C
 
-* An ESP32-S3 N8R2 module (8MB PSRAM, 2MB Flash)
-* A 1.69-inch IPS LCD screen (240x280 resolution, ST7789V driver)
-* Capacitive touch panel (CST816S controller)
-* Onboard peripherals (e.g., accelerometer, RTC, battery charging circuit - *verify based on your specific board version*)
+## Installation
 
-## Basic Usage
+### 1. Build the sender
 
-1.  **Environment Setup:**
-    * Install the Arduino IDE or configure your preferred development environment (e.g., PlatformIO).
-    * Add ESP32 board support to your IDE. Follow the official Espressif instructions for the [Arduino IDE](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) or PlatformIO.
-    * Install necessary libraries. Refer to the specific code examples and the official Waveshare Wiki for required libraries (e.g., `TFT_eSPI`, libraries for the touch controller and other peripherals).
+```bash
+./startup.sh build-sender
+```
 
-2.  **Clone Repository:**
-    ```bash
-    git clone <your-repository-url>
-    cd <your-repository-directory>
-    ```
+### 2. Flash the ESP32
 
-3.  **Compile & Upload:**
-    * Open an example sketch (`.ino` file) in your IDE.
-    * Select the appropriate ESP32 board (often a generic "ESP32S3 Dev Module" works, but check Waveshare's documentation for specific recommendations). Configure settings like PSRAM (Enable OPI PSRAM), Flash Size, etc., if necessary.
-    * Select the correct COM port for your connected device.
-    * Compile and upload the sketch to the board.
+```bash
+./startup.sh flash
+```
 
-## Resources
+### 3. Install systemd service (optional)
 
-* **Official Waveshare Wiki:** For detailed documentation, schematics, and original example code:
-    [Waveshare ESP32-S3 Touch LCD 1.69 Wiki](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-1.69)
+```bash
+sudo ./startup.sh install-service
+```
 
+## Usage
 
+### Manual run
+
+```bash
+./startup.sh run-sender
+```
+
+### With custom serial port
+
+```bash
+./startup.sh run-sender -p /dev/ttyACM1
+```
+
+### Service commands
+
+```bash
+sudo systemctl start touchlcd-monitor
+sudo systemctl status touchlcd-monitor
+sudo journalctl -u touchlcd-monitor -f
+```
+
+## Project Structure
+
+```
+.
+├── README.md              # This file
+├── spec.md               # Technical specifications
+├── startup.sh            # Build/flash/service script
+├── sender/               # Rock 5B+ sender program
+│   ├── main.cpp
+│   └── CMakeLists.txt
+├── TouchAnalyzer/       # ESP32 display sketch
+│   ├── TouchAnalyzer.ino
+│   └── pin_config.h
+└── include/             # Headers (from sys-vis)
+```
+
+## Dependencies
+
+- g++
+- cmake
+- arduino-cli with esp32:esp32:waveshare_esp32_s3_lcd_169 board
+- GFX Library for Arduino
+
+## Troubleshooting
+
+**No data on display:**
+- Check USB connection: `ls /dev/ttyACM*`
+- Verify ESP32 is flashed: check serial monitor output
+- Run sender manually to see error messages
+
+**Build fails:**
+- Ensure all dependencies are installed
+- Run `cmake --version` and `g++ --version` to verify
+
+**Service won't start:**
+- Check serial port exists: `ls -l /dev/ttyACM0`
+- View logs: `sudo journalctl -u touchlcd-monitor -n 50`

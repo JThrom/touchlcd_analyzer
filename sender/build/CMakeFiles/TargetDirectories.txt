@@ -1,0 +1,3 @@
+/home/sawedup/projects/touchlcd_analyzer/sender/build/CMakeFiles/sys_monitor_sender.dir
+/home/sawedup/projects/touchlcd_analyzer/sender/build/CMakeFiles/edit_cache.dir
+/home/sawedup/projects/touchlcd_analyzer/sender/build/CMakeFiles/rebuild_cache.dir

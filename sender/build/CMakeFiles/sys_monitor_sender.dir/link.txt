@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG CMakeFiles/sys_monitor_sender.dir/main.cpp.o -o sys_monitor_sender  -lpthread 
